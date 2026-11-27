@@ -8,6 +8,7 @@ This repo is a plugin marketplace (`.claude-plugin/marketplace.json`, owner `per
 
 ```
 /plugin marketplace add kamadorueda/claude-plugins
+/plugin install approval-queue
 /plugin install harness
 /plugin install knowledge-base
 /plugin install utilities
@@ -27,6 +28,14 @@ Each top-level directory is a plugin with its own `.claude-plugin/plugin.json`:
 ```
 
 ## Plugins
+
+### approval-queue
+
+A private [Forky](https://forky.drata.net/) page that lists your open, non-draft PRs. PRs that are ready for review are grouped by Linear project. PRs with a merge conflict or requested changes go in a separate "Needs attention" section and are not selected by default. Each PR has a GitHub link, a Linear review link, and a checkbox. The page builds a Slack message ("10 PRs need your approval: <link>") and an approve command that runs every approval at once with `xargs`, in bash or zsh. It reads `data.json` every 30 seconds and shows a "Last updated … ago" counter that ticks every second. `/data.json` always returns 200 with all the data: every PR (with its Linear project slug), `ready` and `needsAttention` counts, and a `projects` list that groups PR URLs by project slug, so a script can auto-approve projects on an allowlist.
+
+- **/approval-queue:refresh** — gets PRs with merge and review state (`scripts/fetch-github`), looks up the Linear project of new tickets and caches it (`scripts/remember-projects`), gets Linear review links with the Linear MCP `list_diffs` tool, builds the site (`scripts/build-page`), and uploads it to Forky (`scripts/publish`). State lives in `~/.claude/approval-queue/`. Needs WARP. Run it on a loop to keep the page fresh: `/loop 5m /approval-queue:refresh`.
+- **Data contract** — `skills/refresh/references/data.schema.json` (JSON Schema 2020-12) defines `data.json`. `scripts/build-data` builds it, and `scripts/validate-data` checks it against the schema and checks that the counts and project groups match the PR list. A build that fails the check is never uploaded. The page's "Use this data" section documents the files for people who consume them.
+- **Tests** — `scripts/test` builds the site from the fixtures in `tests/fixtures/` (mixed PR states, an empty queue, and an invalid file), and compares the output to `expected.json`. Needs `jq` and `uv`.
 
 ### harness
 

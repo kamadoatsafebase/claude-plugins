@@ -1,0 +1,66 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+state_dir="${1:?usage: build-data <state-dir> <out-file>}"
+out_file="${2:?usage: build-data <state-dir> <out-file>}"
+scripts_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+[[ -f "${state_dir}/projects.json" ]] || echo '{}' > "${state_dir}/projects.json"
+[[ -f "${state_dir}/linear.json" ]] || echo '[]' > "${state_dir}/linear.json"
+
+tmp_file="$(mktemp "${TMPDIR:-/tmp}/approval-queue-data.XXXXXX")"
+trap 'rm -f "${tmp_file}"' EXIT
+
+jq --null-input \
+    --slurpfile gh "${state_dir}/gh.json" \
+    --slurpfile lin "${state_dir}/linear.json" \
+    --slurpfile projects "${state_dir}/projects.json" \
+    --arg now "${APPROVAL_QUEUE_NOW:-$(date -u +%Y-%m-%dT%H:%M:%SZ)}" '
+    ($lin[0] | map({key: .url, value: .appUrl}) | from_entries) as $reviews
+    | $projects[0] as $p
+    | [
+        $gh[0][]
+        | select(.reviewDecision != "APPROVED")
+        | [.title | match("\\[([A-Z]+-[0-9]+)\\]"; "g").captures[0].string] as $tickets
+        | ([$tickets[] | $p[.] // empty | if type == "string" then {name: .} else . end] | first // {}) as $i
+        | {
+            number,
+            title,
+            url,
+            repo: .repository.nameWithOwner,
+            review: ($reviews[.url] // null),
+            additions,
+            deletions,
+            files: .changedFiles,
+            conflict: (.mergeable == "CONFLICTING"),
+            changesRequested: (.reviewDecision == "CHANGES_REQUESTED"),
+            project: ($i.name // null),
+            projectSlug: ($i.slug // null),
+            projectId: ($i.id // null),
+            projectUrl: ($i.url // null)
+          }
+      ] as $prs
+    | def blocked: .conflict or .changesRequested;
+      {
+        "$schema": "schema.json",
+        updatedAt: $now,
+        ready: ([$prs[] | select(blocked | not)] | length),
+        needsAttention: ([$prs[] | select(blocked)] | length),
+        projects: (
+          $prs
+          | group_by(.projectSlug // "")
+          | map({
+              slug: .[0].projectSlug,
+              name: (if .[0].projectSlug then .[0].project else null end),
+              id: (if .[0].projectSlug then .[0].projectId else null end),
+              url: (if .[0].projectSlug then .[0].projectUrl else null end),
+              ready: [.[] | select(blocked | not) | .url],
+              needsAttention: [.[] | select(blocked) | .url]
+            })
+        ),
+        prs: $prs
+      }
+    ' > "${tmp_file}"
+
+"${scripts_dir}/validate-data" "${tmp_file}"
+mv "${tmp_file}" "${out_file}"
+trap - EXIT

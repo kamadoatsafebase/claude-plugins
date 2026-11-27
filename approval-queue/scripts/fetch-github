@@ -1,0 +1,24 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+state_dir="${1:?usage: fetch-github <state-dir>}"
+projects="${state_dir}/projects.json"
+[[ -f "${projects}" ]] || echo '{}' > "${projects}"
+
+gh api graphql -f query='
+  {
+    search(query: "author:@me is:pr is:open draft:false archived:false", type: ISSUE, first: 100) {
+      nodes {
+        ... on PullRequest {
+          number title url mergeable reviewDecision additions deletions changedFiles
+          repository { nameWithOwner }
+        }
+      }
+    }
+  }' --jq '.data.search.nodes' > "${state_dir}/gh.json"
+
+jq --raw-output --slurpfile known "${projects}" '
+  [.[] | select(.reviewDecision != "APPROVED") | .title | match("\\[([A-Z]+-[0-9]+)\\]"; "g").captures[0].string]
+  | unique[]
+  | select(. as $t | ($known[0][$t] | type) as $k | $k != "object" and $k != "null" or ($known[0] | has($t) | not))
+' "${state_dir}/gh.json"

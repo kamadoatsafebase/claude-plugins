@@ -1,0 +1,588 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Approval Queue</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%232c6a4c'/%3E%3Cpath d='M9 16.5l4.5 4.5L23 11.5' fill='none' stroke='white' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=Instrument+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+:root {
+  color-scheme: light;
+  --ground: #f2f3ef;
+  --surface: #ffffff;
+  --ink: #1a1f1c;
+  --muted: #69716c;
+  --line: #dde0d9;
+  --accent: #2c6a4c;
+  --accent-soft: #e2eee6;
+  --add: #2a7a3f;
+  --del: #b5402f;
+  --warn: #9a5b00;
+  --warn-soft: #f7ead2;
+  --danger-soft: #f6e0db;
+  --code-ground: #1c211e;
+  --code-ink: #dfe6e0;
+  --code-dim: #87938b;
+  --code-url: #9fd8b5;
+  --shadow: 0 1px 2px rgba(26, 31, 28, .06), 0 8px 24px rgba(26, 31, 28, .06);
+  --display: "Bricolage Grotesque", "Avenir Next", system-ui, sans-serif;
+  --body: "Instrument Sans", "Helvetica Neue", system-ui, sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --ground: #111412;
+    --surface: #191d1b;
+    --ink: #e5e9e5;
+    --muted: #8f9892;
+    --line: #2a302c;
+    --accent: #72c79d;
+    --accent-soft: #1f2e26;
+    --add: #6cc584;
+    --del: #ef8a76;
+    --warn: #e8b45f;
+    --warn-soft: #2e2617;
+    --danger-soft: #34201b;
+    --code-ground: #0b0d0c;
+    --code-ink: #dfe6e0;
+    --code-dim: #6f7a73;
+    --code-url: #9fd8b5;
+    --shadow: 0 1px 2px rgba(0, 0, 0, .3), 0 8px 24px rgba(0, 0, 0, .25);
+  }
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --ground: #111412;
+  --surface: #191d1b;
+  --ink: #e5e9e5;
+  --muted: #8f9892;
+  --line: #2a302c;
+  --accent: #72c79d;
+  --accent-soft: #1f2e26;
+  --add: #6cc584;
+  --del: #ef8a76;
+  --warn: #e8b45f;
+  --warn-soft: #2e2617;
+  --danger-soft: #34201b;
+  --code-ground: #0b0d0c;
+  --code-ink: #dfe6e0;
+  --code-dim: #6f7a73;
+  --code-url: #9fd8b5;
+  --shadow: 0 1px 2px rgba(0, 0, 0, .3), 0 8px 24px rgba(0, 0, 0, .25);
+}
+
+* { box-sizing: border-box; }
+body {
+  background: var(--ground);
+  color: var(--ink);
+  font-family: var(--body);
+  font-size: 15px;
+  line-height: 1.5;
+  padding-inline: 16px;
+  padding-block: 40px 64px;
+  margin: 0;
+}
+.wrap { max-width: 880px; margin: 0 auto; display: grid; gap: 36px; }
+
+header { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 16px; }
+.eyebrow {
+  font-family: var(--mono);
+  font-size: 12px;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin: 0 0 6px;
+}
+h1 {
+  font-family: var(--display);
+  font-weight: 700;
+  font-size: clamp(30px, 5vw, 42px);
+  line-height: 1.05;
+  letter-spacing: -.02em;
+  margin: 0;
+  text-wrap: balance;
+}
+.tally { font-variant-numeric: tabular-nums; color: var(--accent); }
+.fresh {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin: 10px 0 0;
+  font-size: 13px;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+.dot { width: 8px; height: 8px; border-radius: 50%; background: var(--add); box-shadow: 0 0 0 3px var(--accent-soft); }
+.fresh.stale .dot { background: var(--del); }
+.bulk { display: flex; flex-wrap: wrap; gap: 8px; }
+button {
+  font: inherit;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--ink);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 7px 14px;
+  cursor: pointer;
+}
+button:hover { border-color: var(--muted); }
+button:focus-visible, a:focus-visible, input:focus-visible + .box { outline: 2px solid var(--accent); outline-offset: 2px; }
+.primary { background: var(--accent); border-color: var(--accent); color: var(--surface); min-width: 132px; }
+.primary:hover { border-color: var(--accent); filter: brightness(1.08); }
+.primary:disabled { opacity: .5; cursor: not-allowed; filter: none; }
+
+.section { display: grid; gap: 14px; }
+.section-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 6px 12px; }
+h2 { font-family: var(--display); font-weight: 600; font-size: 22px; letter-spacing: -.01em; margin: 0; }
+.section-note { font-size: 13px; color: var(--muted); margin: 0; }
+.group { display: grid; gap: 8px; }
+h3 {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  font-size: 13px;
+  font-weight: 600;
+  margin: 0;
+  color: var(--muted);
+}
+h3 .count { font-family: var(--mono); font-size: 12px; font-weight: 400; }
+
+.list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  box-shadow: var(--shadow);
+  overflow: hidden;
+}
+.attention .list { box-shadow: none; border-style: dashed; }
+.pr {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 4px 14px;
+  padding: 16px 18px;
+  border-top: 1px solid var(--line);
+  transition: opacity .15s ease;
+}
+.pr:first-child { border-top: 0; }
+.pr.off { opacity: .45; }
+.pick { display: contents; cursor: pointer; }
+.pick input { position: absolute; opacity: 0; pointer-events: none; }
+.box {
+  grid-row: span 2;
+  width: 20px;
+  height: 20px;
+  margin-top: 2px;
+  border-radius: 6px;
+  border: 1.5px solid var(--muted);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+}
+.box svg { width: 12px; height: 12px; opacity: 0; }
+.pick input:checked + .box { background: var(--accent); border-color: var(--accent); }
+.pick input:checked + .box svg { opacity: 1; }
+.box svg path { stroke: var(--surface); }
+.title { font-weight: 500; cursor: pointer; text-wrap: pretty; }
+.meta {
+  grid-column: 2;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 14px;
+  font-size: 13px;
+  color: var(--muted);
+}
+.kind, .reason {
+  font-family: var(--mono);
+  font-size: 12px;
+  border-radius: 999px;
+  padding: 1px 9px;
+}
+.kind { color: var(--accent); background: var(--accent-soft); }
+.reason.conflict { color: var(--del); background: var(--danger-soft); }
+.reason.changes { color: var(--warn); background: var(--warn-soft); }
+.num, .stat { font-family: var(--mono); font-size: 12px; font-variant-numeric: tabular-nums; }
+.stat .a { color: var(--add); }
+.stat .d { color: var(--del); }
+.links { display: flex; gap: 12px; margin-left: auto; }
+.links a {
+  color: var(--ink);
+  text-decoration: none;
+  font-weight: 500;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  border-bottom: 1px solid var(--line);
+}
+.links a:hover { border-bottom-color: var(--ink); }
+.links svg { width: 14px; height: 14px; fill: currentColor; }
+.empty { padding: 22px 18px; color: var(--muted); text-align: center; }
+
+
+pre {
+  margin: 0;
+  overflow-x: auto;
+  background: var(--code-ground);
+  color: var(--code-ink);
+  font-family: var(--mono);
+  font-size: 13px;
+  line-height: 1.7;
+  border-radius: 12px;
+  padding: 18px 20px;
+}
+pre .dim { color: var(--code-dim); }
+pre .url { color: var(--code-url); }
+.note { font-size: 13px; color: var(--muted); margin: 0; }
+.note code { font-family: var(--mono); font-size: 12px; }
+
+.docs { display: grid; gap: 14px; max-width: 72ch; }
+.docs p, .docs li { margin: 0; color: var(--ink); }
+.docs ul { margin: 0; padding-left: 20px; display: grid; gap: 6px; }
+.docs code { font-family: var(--mono); font-size: 13px; background: var(--accent-soft); border-radius: 4px; padding: 1px 5px; }
+.docs pre code { background: none; padding: 0; font-size: inherit; }
+.docs h3 { color: var(--ink); font-size: 15px; margin: 6px 0 0; }
+.endpoints { width: 100%; border-collapse: collapse; font-size: 14px; }
+.endpoints th, .endpoints td { text-align: left; padding: 10px 12px; border-top: 1px solid var(--line); vertical-align: top; }
+.endpoints th { color: var(--muted); font-weight: 600; font-size: 12px; text-transform: uppercase; letter-spacing: .05em; border-top: 0; }
+.table-wrap { overflow-x: auto; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; }
+
+[id] { scroll-margin-top: 24px; }
+.anchor {
+  margin-left: 8px;
+  color: var(--muted);
+  text-decoration: none;
+  font-weight: 500;
+  opacity: 0;
+  transition: opacity .12s ease;
+}
+h2:hover .anchor, h3:hover .anchor, .anchor:focus-visible { opacity: 1; }
+.anchor:hover { color: var(--accent); }
+.anchor.copied { opacity: 1; color: var(--accent); }
+@media (hover: none) { .anchor { opacity: .6; } }
+
+@media (max-width: 560px) {
+  .links { margin-left: 0; width: 100%; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pr { transition: none; }
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <p class="eyebrow" id="eyebrow"></p>
+      <h1>Approval queue <span class="tally" id="tally"></span></h1>
+      <p class="fresh" id="fresh"><span class="dot"></span><span id="ago">Loading…</span></p>
+    </div>
+    <div class="bulk">
+      <button type="button" class="primary" id="copy-top">Copy approve command</button>
+      <button type="button" id="copy-slack">Share in Slack</button>
+      <button type="button" id="all">Select all</button>
+      <button type="button" id="none">Clear</button>
+    </div>
+  </header>
+
+  <section class="section" id="ready">
+    <div class="section-head">
+      <h2>Ready for review</h2>
+      <p class="section-note" id="ready-note"></p>
+    </div>
+    <div id="ready"></div>
+  </section>
+
+  <section class="section attention" id="needs-attention" hidden>
+    <div class="section-head">
+      <h2>Needs attention</h2>
+      <p class="section-note">Merge conflicts or changes requested. Not selected by default.</p>
+    </div>
+    <div id="attention"></div>
+  </section>
+
+
+  <section class="section" id="approve">
+    <div class="section-head">
+      <h2>Approve in parallel</h2>
+      <button type="button" class="primary" id="copy">Copy command</button>
+    </div>
+    <pre id="out"></pre>
+    <p class="note">Works in bash and zsh on macOS and Linux. Uses <code>xargs</code> to run every approval at once, so you only need a signed-in <code>gh</code>.</p>
+  </section>
+
+  <section class="section docs" id="data">
+    <div class="section-head">
+      <h2>Use this data</h2>
+    </div>
+    <p>This page is static. A refresh job rebuilds it about every 5 minutes and uploads two files next to it. Read them with any HTTP client on WARP, using the same access as this page.</p>
+    <div class="table-wrap">
+      <table class="endpoints">
+        <thead><tr><th>File</th><th>Status</th><th>What it holds</th></tr></thead>
+        <tbody>
+          <tr><td><code data-url="data.json">data.json</code></td><td>Always 200</td><td>Every open PR, the <code>ready</code> and <code>needsAttention</code> counts, and a <code>projects</code> list that groups PR URLs by Linear project slug.</td></tr>
+          <tr><td><code data-url="schema.json">schema.json</code></td><td>Always 200</td><td>The JSON Schema (draft 2020-12) that <code>data.json</code> always matches. The refresh job checks every build against it and does not upload a build that fails.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <h3>Rules you can rely on</h3>
+    <ul>
+      <li>Only open, non-draft PRs that are not approved yet are listed. A PR drops off once it is approved.</li>
+      <li>A PR is <strong>ready</strong> when it has no merge conflict and no requested changes. All other PRs are in <code>needsAttention</code>. When <code>ready</code> is above 0, it is time to look.</li>
+      <li>Each project's <code>slug</code> is the last part of its Linear URL. It stays the same when the project is renamed, so use it in allowlists.</li>
+      <li>PRs whose ticket has no Linear project are grouped under <code>"slug": null</code>.</li>
+      <li><code>updatedAt</code> is the build time in UTC. If it is more than 15 minutes old, the refresh job has stopped.</li>
+      <li>Responses are sent with <code>cache-control: no-store</code>, so every request gets the latest build.</li>
+    </ul>
+    <h3>Auto-approve the projects you trust</h3>
+    <pre id="docs-example"></pre>
+  </section>
+</div>
+
+<script>
+const GH_ICON = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38v-1.34c-2.23.48-2.7-1.07-2.7-1.07-.36-.92-.89-1.17-.89-1.17-.73-.5.06-.49.06-.49.8.06 1.23.83 1.23.83.72 1.23 1.88.87 2.34.67.07-.52.28-.87.51-1.07-1.78-.2-3.65-.89-3.65-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82A7.6 7.6 0 0 1 8 3.87c.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48v2.2c0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg>';
+const LIN_ICON = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M.2 9.8 6.2 15.8A8 8 0 0 1 .2 9.8Zm-.2-2 8.2 8.2a8 8 0 0 0 1.6-.25L.25 6.2A8 8 0 0 0 0 7.8Zm.7-3 10.5 10.5c.4-.19.79-.41 1.15-.66L1.36 3.65c-.25.36-.47.75-.66 1.15Zm1.7-2.25A8 8 0 1 1 13.45 13.6Z"/></svg>';
+const CHECK = '<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 6.2 5 8.6l4.5-5" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const STORE = "approval-queue:choices";
+const STALE_SECONDS = 15 * 60;
+const POLL_MS = 30 * 1000;
+const NO_PROJECT = "No Linear project";
+
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const parse = t => {
+  const m = t.match(/^(\w+)(?:\(([^)]+)\))?!?:\s*(.*?)\s*((?:\[[A-Z]+-\d+\]\s*)*)$/);
+  if (!m) return { kind: "", text: t, tickets: [] };
+  return { kind: m[2] ? `${m[1]}(${m[2]})` : m[1], text: m[3], tickets: m[4].match(/[A-Z]+-\d+/g) || [] };
+};
+const plural = (n, one, many) => `${n} ${n === 1 ? one : many}`;
+
+let choices = {};
+try { choices = JSON.parse(localStorage.getItem(STORE) || "{}"); } catch (e) {}
+const save = () => { try { localStorage.setItem(STORE, JSON.stringify(choices)); } catch (e) {} };
+
+let PRS = [];
+let repos = [];
+let updatedAt = null;
+let lastPayload = "";
+const needsAttention = p => p.conflict || p.changesRequested;
+const isOn = p => choices[p.url] ?? !needsAttention(p);
+const selectedPrs = () => PRS.filter(isOn);
+const pageUrl = () => location.origin + location.pathname;
+
+const $ = id => document.getElementById(id);
+
+function row(p) {
+  const t = parse(p.title);
+  const stat = p.additions == null ? "" :
+    `<span class="stat"><span class="a">+${p.additions}</span> <span class="d">−${p.deletions}</span> · ${plural(p.files, "file", "files")}</span>`;
+  const reasons = [
+    p.conflict ? '<span class="reason conflict">Merge conflict</span>' : "",
+    p.changesRequested ? '<span class="reason changes">Changes requested</span>' : "",
+  ].join("");
+  return `<li class="pr" data-url="${esc(p.url)}">
+    <label class="pick">
+      <input type="checkbox" id="pr-${p.number}-${esc(p.repo.replace(/\W/g, "-"))}">
+      <span class="box">${CHECK}</span>
+      <span class="title">${esc(t.text)}</span>
+    </label>
+    <div class="meta">
+      ${reasons}
+      ${t.kind ? `<span class="kind">${esc(t.kind)}</span>` : ""}
+      <span class="num">${esc(p.repo.split("/")[1])}#${p.number}</span>
+      ${t.tickets.map(k => `<span class="num">${k}</span>`).join("")}
+      ${stat}
+      <span class="links">
+        <a href="${esc(p.url)}" target="_blank" rel="noopener">${GH_ICON}GitHub</a>
+        ${p.review ? `<a href="${esc(p.review)}" target="_blank" rel="noopener">${LIN_ICON}Linear review</a>` : ""}
+      </span>
+    </div>
+  </li>`;
+}
+
+function renderLists() {
+  repos = [...new Set(PRS.map(p => p.repo))];
+  const owners = [...new Set(repos.map(r => r.split("/")[0]))];
+  $("eyebrow").textContent = `All my open PRs · ${owners.join(", ") || "GitHub"} · ${plural(repos.length, "repository", "repositories")}`;
+
+  const ready = PRS.filter(p => !needsAttention(p));
+  const attention = PRS.filter(needsAttention);
+
+  const groups = new Map();
+  ready.forEach(p => {
+    const key = p.project || NO_PROJECT;
+    groups.set(key, [...(groups.get(key) || []), p]);
+  });
+  const names = [...groups.keys()].sort((a, b) =>
+    (a === NO_PROJECT) - (b === NO_PROJECT) || groups.get(b).length - groups.get(a).length || a.localeCompare(b));
+
+  $("ready-note").textContent = `${plural(ready.length, "PR", "PRs")} in ${plural(names.length, "project", "projects")}`;
+  $("ready").innerHTML = ready.length
+    ? `<div class="section" style="gap:22px">${names.map(name => `<div class="group">
+        <h3 id="project-${esc(groups.get(name)[0].projectSlug || "none")}">${esc(name)} <span class="count">${groups.get(name).length}</span></h3>
+        <ul class="list">${groups.get(name).map(row).join("")}</ul>
+      </div>`).join("")}</div>`
+    : '<ul class="list"><li class="empty">No open PRs are ready for review right now.</li></ul>';
+
+  $("needs-attention").hidden = !attention.length;
+  $("attention").innerHTML = attention.length ? `<ul class="list">${attention.map(row).join("")}</ul>` : "";
+  addAnchors(document);
+  jumpToHash();
+}
+
+function addAnchors(root) {
+  root.querySelectorAll("h2, h3[id]").forEach(h => {
+    if (h.querySelector(".anchor")) return;
+    const id = h.id || h.closest("section[id]")?.id;
+    if (!id) return;
+    const a = document.createElement("a");
+    a.className = "anchor";
+    a.href = `#${id}`;
+    a.textContent = "#";
+    a.setAttribute("aria-label", `Link to ${h.firstChild.textContent.trim()}`);
+    a.addEventListener("click", () => {
+      const link = location.origin + location.pathname + a.hash;
+      navigator.clipboard?.writeText(link).then(() => {
+        a.textContent = "Link copied";
+        a.classList.add("copied");
+        setTimeout(() => { a.textContent = "#"; a.classList.remove("copied"); }, 1600);
+      }, () => {});
+    });
+    h.appendChild(a);
+  });
+}
+let jumpedToHash = false;
+function jumpToHash() {
+  if (jumpedToHash || !location.hash) return;
+  const target = document.getElementById(decodeURIComponent(location.hash.slice(1)));
+  if (!target) return;
+  jumpedToHash = true;
+  target.scrollIntoView();
+}
+
+function command() {
+  const urls = selectedPrs().map(p => p.url);
+  if (!urls.length) return "";
+  return "printf '%s\\n' \\\n" + urls.map(u => `  ${u} \\\n`).join("") + "  | xargs -P 0 -I '{}' gh pr review '{}' --approve";
+}
+
+function slackText() {
+  const n = selectedPrs().length;
+  return `${plural(n, "PR needs", "PRs need")} your approval`;
+}
+
+function render() {
+  const cmd = command();
+  const n = selectedPrs().length;
+  $("tally").textContent = `${n}/${PRS.length}`;
+  $("copy").disabled = $("copy-top").disabled = !cmd;
+  $("copy-slack").disabled = !n;
+  $("out").innerHTML = cmd
+    ? esc(cmd).replace(/(https:\/\/\S+)/g, '<span class="url">$1</span>').replace(/\\$/gm, '<span class="dim">\\</span>')
+    : '<span class="dim"># Select at least one PR to build the command.</span>';
+  $("copy-slack").title = `Copies: ${slackText()}: ${pageUrl()}`;
+  document.querySelectorAll(".pr").forEach(li => {
+    const on = isOn(PRS.find(p => p.url === li.dataset.url));
+    li.classList.toggle("off", !on);
+    li.querySelector("input").checked = on;
+  });
+}
+
+function tick() {
+  if (!updatedAt) return;
+  const s = Math.max(0, Math.floor((Date.now() - updatedAt) / 1000));
+  const h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), r = s % 60;
+  const span = h ? `${h}h ${m}m ${r}s` : m ? `${m}m ${String(r).padStart(2, "0")}s` : `${r}s`;
+  $("ago").textContent = `Last updated ${span} ago`;
+  $("fresh").classList.toggle("stale", s > STALE_SECONDS);
+  $("fresh").title = updatedAt.toLocaleString();
+}
+
+async function load() {
+  try {
+    const res = await fetch(`data.json?t=${Date.now()}`, { cache: "no-store" });
+    if (!res.ok) return;
+    const text = await res.text();
+    if (text === lastPayload) return;
+    lastPayload = text;
+    const data = JSON.parse(text);
+    PRS = data.prs;
+    updatedAt = new Date(data.updatedAt);
+    renderLists();
+    render();
+    tick();
+  } catch (e) {}
+}
+
+document.body.addEventListener("change", e => {
+  const li = e.target.closest(".pr");
+  if (!li) return;
+  choices[li.dataset.url] = e.target.checked;
+  save();
+  render();
+});
+$("all").onclick = () => { PRS.forEach(p => (choices[p.url] = true)); save(); render(); };
+$("none").onclick = () => { PRS.forEach(p => (choices[p.url] = false)); save(); render(); };
+
+function flash(btn, label) {
+  const original = btn.dataset.label || (btn.dataset.label = btn.textContent);
+  btn.style.minWidth = `${btn.getBoundingClientRect().width}px`;
+  btn.textContent = label;
+  setTimeout(() => (btn.textContent = original), 1600);
+}
+
+function selectNode(node) {
+  const r = document.createRange();
+  r.selectNodeContents(node);
+  const s = getSelection();
+  s.removeAllRanges();
+  s.addRange(r);
+}
+
+["copy", "copy-top"].forEach(id => $(id).addEventListener("click", () => {
+  navigator.clipboard.writeText(command()).then(
+    () => flash($(id), "Copied"),
+    () => { selectNode($("out")); flash($(id), "Press ⌘C"); });
+}));
+
+$("copy-slack").addEventListener("click", () => {
+  const text = slackText();
+  const url = pageUrl();
+  const plain = `${text}: ${url}`;
+  const html = `${esc(text)}: <a href="${esc(url)}">${esc(url)}</a>`;
+  const done = () => flash($("copy-slack"), "Copied");
+  const fallback = () => navigator.clipboard.writeText(plain).then(done, () => flash($("copy-slack"), "Copy failed"));
+  if (window.ClipboardItem) {
+    navigator.clipboard.write([new ClipboardItem({
+      "text/plain": new Blob([plain], { type: "text/plain" }),
+      "text/html": new Blob([html], { type: "text/html" }),
+    })]).then(done, fallback);
+  } else {
+    fallback();
+  }
+});
+
+const base = location.origin + location.pathname.replace(/[^/]*$/, "");
+document.querySelectorAll("[data-url]").forEach(el => { el.textContent = base + el.dataset.url; });
+$("docs-example").textContent = [
+  `curl -s ${base}data.json \\`,
+  `  | jq -r --argjson allow '["your-project-slug"]' \\`,
+  `      '.projects[] | select(.slug as $s | $allow | index($s)) | .ready[]' \\`,
+  `  | xargs -P 0 -I '{}' gh pr review '{}' --approve`,
+].join("\n");
+
+addAnchors(document);
+jumpToHash();
+render();
+load();
+setInterval(tick, 1000);
+setInterval(load, POLL_MS);
+</script>
+</body>
+</html>

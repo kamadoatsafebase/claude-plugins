@@ -1,0 +1,24 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+site_dir="${1:?usage: publish <site-dir> <name>}"
+name="${2:?usage: publish <site-dir> <name>}"
+description="My open PRs with GitHub and Linear review links, plus a GNU parallel command to approve them"
+
+work_dir="$(mktemp -d "${TMPDIR:-/tmp}/approval-queue.XXXXXX")"
+trap 'rm -rf "${work_dir}"' EXIT
+
+(cd "${site_dir}" && zip -q "${work_dir}/upload.zip" index.html data.json schema.json)
+printf '%s' "${description}" > "${work_dir}/description.txt"
+
+code="$(curl -sS --connect-timeout 15 --max-time 120 \
+    -o "${work_dir}/response.json" -w '%{http_code}' \
+    -X POST -H "X-Forky-Client: cli" "https://forky.drata.net/api/apps/${name}" \
+    -F "archive=@${work_dir}/upload.zip" \
+    -F "description=<${work_dir}/description.txt" \
+    -F "unlisted=false")"
+
+echo "${code}"
+cat "${work_dir}/response.json"
+echo
+[[ "${code}" == "200" ]]

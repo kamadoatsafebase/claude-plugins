@@ -1,0 +1,23 @@
+{
+  "REL-1": {
+    "name": "Release Stabilization",
+    "slug": "release-stabilization-111",
+    "id": "P-REL-1",
+    "url": "https://linear.app/acme/project/release-stabilization-111"
+  },
+  "REL-2": {
+    "name": "Release Stabilization",
+    "slug": "release-stabilization-111",
+    "id": "P-REL-1",
+    "url": "https://linear.app/acme/project/release-stabilization-111"
+  },
+  "REL-3": {
+    "name": "Faster Tests",
+    "slug": "faster-tests-222",
+    "id": "P-REL-2",
+    "url": "https://linear.app/acme/project/faster-tests-222"
+  },
+  "REL-4": null,
+  "REL-5": null,
+  "REL-7": "Old Name Only"
+}

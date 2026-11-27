@@ -1,0 +1,48 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+fixtures="${root}/tests/fixtures"
+work_dir="$(mktemp -d "${TMPDIR:-/tmp}/approval-queue-test.XXXXXX")"
+trap 'rm -rf "${work_dir}"' EXIT
+export APPROVAL_QUEUE_NOW="2026-01-01T00:00:00Z"
+failures=0
+
+check() {
+    local name="$1"
+    shift
+    if "$@"; then
+        echo "ok    ${name}"
+    else
+        echo "FAIL  ${name}"
+        failures=$((failures + 1))
+    fi
+}
+
+for case_dir in "${fixtures}"/mixed "${fixtures}"/empty; do
+    case_name="$(basename "${case_dir}")"
+    state="${work_dir}/${case_name}"
+    mkdir -p "${state}"
+    cp "${case_dir}"/*.json "${state}/"
+    "${root}/scripts/build-page" "${state}"
+    check "${case_name}: data.json matches expected.json" \
+        diff <(jq --sort-keys . "${case_dir}/expected.json") <(jq --sort-keys . "${state}/site/data.json")
+    check "${case_name}: site has index.html and schema.json" \
+        test -f "${state}/site/index.html" -a -f "${state}/site/schema.json"
+done
+
+check "invalid: validate-data rejects a broken file" \
+    bash -c "! '${root}/scripts/validate-data' '${fixtures}/invalid/data.json' 2> /dev/null"
+
+check "mixed: approved PRs are left out" \
+    bash -c "! grep -q 'acme/app/pull/5' '${work_dir}/mixed/site/data.json'"
+
+jq '.ready = 99' "${work_dir}/mixed/site/data.json" > "${work_dir}/wrong-count.json"
+check "invalid: validate-data rejects counts that do not match prs" \
+    bash -c "! '${root}/scripts/validate-data' '${work_dir}/wrong-count.json' 2> /dev/null"
+
+if (( failures > 0 )); then
+    echo "${failures} check(s) failed"
+    exit 1
+fi
+echo "all checks passed"

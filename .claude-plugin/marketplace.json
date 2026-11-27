@@ -9,6 +9,11 @@
   },
   "plugins": [
     {
+      "name": "approval-queue",
+      "source": "./approval-queue",
+      "description": "A live Forky page of your open PRs, with GitHub and Linear review links and a command that approves them all at once"
+    },
+    {
       "name": "harness",
       "source": "./harness",
       "description": "Always-on session rules: delegate to subagents, and write all communications in plain English"

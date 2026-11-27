@@ -1,0 +1,105 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "schema.json",
+  "title": "Approval Queue data",
+  "description": "Open, non-draft, not yet approved PRs, grouped by Linear project.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["$schema", "updatedAt", "ready", "needsAttention", "projects", "prs"],
+  "properties": {
+    "$schema": {
+      "description": "Path to this schema, relative to data.json.",
+      "const": "schema.json"
+    },
+    "updatedAt": {
+      "description": "When the data was built, in UTC.",
+      "type": "string",
+      "format": "date-time",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}Z$"
+    },
+    "ready": {
+      "description": "Number of PRs with no merge conflict and no requested changes.",
+      "type": "integer",
+      "minimum": 0
+    },
+    "needsAttention": {
+      "description": "Number of PRs with a merge conflict or requested changes.",
+      "type": "integer",
+      "minimum": 0
+    },
+    "projects": {
+      "description": "PR URLs grouped by Linear project. PRs without a project share one entry where slug is null.",
+      "type": "array",
+      "items": { "$ref": "#/$defs/project" }
+    },
+    "prs": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/pr" }
+    }
+  },
+  "$defs": {
+    "url": { "type": "string", "pattern": "^https://" },
+    "nullableUrl": { "type": ["string", "null"], "pattern": "^https://" },
+    "project": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["slug", "name", "id", "url", "ready", "needsAttention"],
+      "properties": {
+        "slug": {
+          "description": "Linear project slug, the last part of the project URL. Stable across renames.",
+          "type": ["string", "null"],
+          "pattern": "^[a-z0-9-]+$"
+        },
+        "name": { "type": ["string", "null"] },
+        "id": {
+          "description": "Linear project identifier, like P-REL-3229.",
+          "type": ["string", "null"]
+        },
+        "url": { "$ref": "#/$defs/nullableUrl" },
+        "ready": {
+          "description": "URLs of PRs that are ready for approval.",
+          "type": "array",
+          "items": { "$ref": "#/$defs/url" }
+        },
+        "needsAttention": {
+          "description": "URLs of PRs with a merge conflict or requested changes.",
+          "type": "array",
+          "items": { "$ref": "#/$defs/url" }
+        }
+      }
+    },
+    "pr": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "number", "title", "url", "repo", "review",
+        "additions", "deletions", "files",
+        "conflict", "changesRequested",
+        "project", "projectSlug", "projectId", "projectUrl"
+      ],
+      "properties": {
+        "number": { "type": "integer", "minimum": 1 },
+        "title": { "type": "string" },
+        "url": { "$ref": "#/$defs/url" },
+        "repo": {
+          "description": "owner/name on GitHub.",
+          "type": "string",
+          "pattern": "^[^/]+/[^/]+$"
+        },
+        "review": {
+          "description": "Linear review URL, or null when Linear has none.",
+          "$ref": "#/$defs/nullableUrl"
+        },
+        "additions": { "type": "integer", "minimum": 0 },
+        "deletions": { "type": "integer", "minimum": 0 },
+        "files": { "type": "integer", "minimum": 0 },
+        "conflict": { "type": "boolean" },
+        "changesRequested": { "type": "boolean" },
+        "project": { "type": ["string", "null"] },
+        "projectSlug": { "type": ["string", "null"], "pattern": "^[a-z0-9-]+$" },
+        "projectId": { "type": ["string", "null"] },
+        "projectUrl": { "$ref": "#/$defs/nullableUrl" }
+      }
+    }
+  }
+}

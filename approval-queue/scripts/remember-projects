@@ -1,0 +1,10 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+state_dir="${1:?usage: remember-projects <state-dir> <json-object>}"
+new="${2:?usage: remember-projects <state-dir> <json-object>}"
+projects="${state_dir}/projects.json"
+[[ -f "${projects}" ]] || echo '{}' > "${projects}"
+
+jq --argjson new "${new}" '. + $new' "${projects}" > "${projects}.tmp"
+mv "${projects}.tmp" "${projects}"

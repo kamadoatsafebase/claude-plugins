@@ -1,0 +1,12 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+state_dir="${1:?usage: build-page <state-dir>}"
+site_dir="${state_dir}/site"
+scripts_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+references="$(cd "${scripts_dir}/.." && pwd)/skills/refresh/references"
+mkdir -p "${site_dir}"
+
+"${scripts_dir}/build-data" "${state_dir}" "${site_dir}/data.json"
+cp "${references}/page.html" "${site_dir}/index.html"
+cp "${references}/data.schema.json" "${site_dir}/schema.json"

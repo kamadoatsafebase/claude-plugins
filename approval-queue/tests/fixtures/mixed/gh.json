@@ -1,0 +1,93 @@
+[
+  {
+    "number": 1,
+    "title": "feat(release): ready in a project [REL-1]",
+    "url": "https://github.com/acme/app/pull/1",
+    "mergeable": "MERGEABLE",
+    "reviewDecision": "REVIEW_REQUIRED",
+    "additions": 10,
+    "deletions": 2,
+    "changedFiles": 3,
+    "repository": {
+      "nameWithOwner": "acme/app"
+    }
+  },
+  {
+    "number": 2,
+    "title": "fix(server): has a conflict [REL-2]",
+    "url": "https://github.com/acme/app/pull/2",
+    "mergeable": "CONFLICTING",
+    "reviewDecision": "REVIEW_REQUIRED",
+    "additions": 1,
+    "deletions": 1,
+    "changedFiles": 1,
+    "repository": {
+      "nameWithOwner": "acme/app"
+    }
+  },
+  {
+    "number": 3,
+    "title": "test(server): changes requested [REL-3]",
+    "url": "https://github.com/acme/other/pull/3",
+    "mergeable": "UNKNOWN",
+    "reviewDecision": "CHANGES_REQUESTED",
+    "additions": 0,
+    "deletions": 5,
+    "changedFiles": 2,
+    "repository": {
+      "nameWithOwner": "acme/other"
+    }
+  },
+  {
+    "number": 4,
+    "title": "chore: ticket without a project [REL-4]",
+    "url": "https://github.com/acme/app/pull/4",
+    "mergeable": "MERGEABLE",
+    "reviewDecision": null,
+    "additions": 4,
+    "deletions": 0,
+    "changedFiles": 1,
+    "repository": {
+      "nameWithOwner": "acme/app"
+    }
+  },
+  {
+    "number": 5,
+    "title": "chore: approved and waiting to merge [REL-5]",
+    "url": "https://github.com/acme/app/pull/5",
+    "mergeable": "MERGEABLE",
+    "reviewDecision": "APPROVED",
+    "additions": 2,
+    "deletions": 2,
+    "changedFiles": 1,
+    "repository": {
+      "nameWithOwner": "acme/app"
+    }
+  },
+  {
+    "number": 6,
+    "title": "chore: no ticket at all",
+    "url": "https://github.com/acme/app/pull/6",
+    "mergeable": "MERGEABLE",
+    "reviewDecision": "REVIEW_REQUIRED",
+    "additions": 1,
+    "deletions": 0,
+    "changedFiles": 1,
+    "repository": {
+      "nameWithOwner": "acme/app"
+    }
+  },
+  {
+    "number": 7,
+    "title": "chore: old cache entry [REL-7]",
+    "url": "https://github.com/acme/app/pull/7",
+    "mergeable": "MERGEABLE",
+    "reviewDecision": "REVIEW_REQUIRED",
+    "additions": 2,
+    "deletions": 2,
+    "changedFiles": 1,
+    "repository": {
+      "nameWithOwner": "acme/app"
+    }
+  }
+]

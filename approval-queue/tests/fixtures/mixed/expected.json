@@ -1,0 +1,140 @@
+{
+  "$schema": "schema.json",
+  "updatedAt": "2026-01-01T00:00:00Z",
+  "ready": 4,
+  "needsAttention": 2,
+  "projects": [
+    {
+      "slug": null,
+      "name": null,
+      "id": null,
+      "url": null,
+      "ready": [
+        "https://github.com/acme/app/pull/4",
+        "https://github.com/acme/app/pull/6",
+        "https://github.com/acme/app/pull/7"
+      ],
+      "needsAttention": []
+    },
+    {
+      "slug": "faster-tests-222",
+      "name": "Faster Tests",
+      "id": "P-REL-2",
+      "url": "https://linear.app/acme/project/faster-tests-222",
+      "ready": [],
+      "needsAttention": [
+        "https://github.com/acme/other/pull/3"
+      ]
+    },
+    {
+      "slug": "release-stabilization-111",
+      "name": "Release Stabilization",
+      "id": "P-REL-1",
+      "url": "https://linear.app/acme/project/release-stabilization-111",
+      "ready": [
+        "https://github.com/acme/app/pull/1"
+      ],
+      "needsAttention": [
+        "https://github.com/acme/app/pull/2"
+      ]
+    }
+  ],
+  "prs": [
+    {
+      "number": 1,
+      "title": "feat(release): ready in a project [REL-1]",
+      "url": "https://github.com/acme/app/pull/1",
+      "repo": "acme/app",
+      "review": "https://linear.app/acme/review/one-abc",
+      "additions": 10,
+      "deletions": 2,
+      "files": 3,
+      "conflict": false,
+      "changesRequested": false,
+      "project": "Release Stabilization",
+      "projectSlug": "release-stabilization-111",
+      "projectId": "P-REL-1",
+      "projectUrl": "https://linear.app/acme/project/release-stabilization-111"
+    },
+    {
+      "number": 2,
+      "title": "fix(server): has a conflict [REL-2]",
+      "url": "https://github.com/acme/app/pull/2",
+      "repo": "acme/app",
+      "review": "https://linear.app/acme/review/two-def",
+      "additions": 1,
+      "deletions": 1,
+      "files": 1,
+      "conflict": true,
+      "changesRequested": false,
+      "project": "Release Stabilization",
+      "projectSlug": "release-stabilization-111",
+      "projectId": "P-REL-1",
+      "projectUrl": "https://linear.app/acme/project/release-stabilization-111"
+    },
+    {
+      "number": 3,
+      "title": "test(server): changes requested [REL-3]",
+      "url": "https://github.com/acme/other/pull/3",
+      "repo": "acme/other",
+      "review": null,
+      "additions": 0,
+      "deletions": 5,
+      "files": 2,
+      "conflict": false,
+      "changesRequested": true,
+      "project": "Faster Tests",
+      "projectSlug": "faster-tests-222",
+      "projectId": "P-REL-2",
+      "projectUrl": "https://linear.app/acme/project/faster-tests-222"
+    },
+    {
+      "number": 4,
+      "title": "chore: ticket without a project [REL-4]",
+      "url": "https://github.com/acme/app/pull/4",
+      "repo": "acme/app",
+      "review": null,
+      "additions": 4,
+      "deletions": 0,
+      "files": 1,
+      "conflict": false,
+      "changesRequested": false,
+      "project": null,
+      "projectSlug": null,
+      "projectId": null,
+      "projectUrl": null
+    },
+    {
+      "number": 6,
+      "title": "chore: no ticket at all",
+      "url": "https://github.com/acme/app/pull/6",
+      "repo": "acme/app",
+      "review": null,
+      "additions": 1,
+      "deletions": 0,
+      "files": 1,
+      "conflict": false,
+      "changesRequested": false,
+      "project": null,
+      "projectSlug": null,
+      "projectId": null,
+      "projectUrl": null
+    },
+    {
+      "number": 7,
+      "title": "chore: old cache entry [REL-7]",
+      "url": "https://github.com/acme/app/pull/7",
+      "repo": "acme/app",
+      "review": null,
+      "additions": 2,
+      "deletions": 2,
+      "files": 1,
+      "conflict": false,
+      "changesRequested": false,
+      "project": "Old Name Only",
+      "projectSlug": null,
+      "projectId": null,
+      "projectUrl": null
+    }
+  ]
+}

@@ -1,0 +1,20 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+data_file="${1:?usage: validate-data <data.json>}"
+schema="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)/skills/refresh/references/data.schema.json"
+
+uvx --quiet check-jsonschema --schemafile "${schema}" "${data_file}" > /dev/null || {
+    uvx --quiet check-jsonschema --schemafile "${schema}" "${data_file}" >&2 || true
+    echo "validate-data: ${data_file} does not match ${schema}" >&2
+    exit 1
+}
+
+jq --exit-status '
+    .ready == ([.prs[] | select((.conflict or .changesRequested) | not)] | length)
+    and .needsAttention == ([.prs[] | select(.conflict or .changesRequested)] | length)
+    and ([.projects[] | .ready[], .needsAttention[]] | sort) == ([.prs[].url] | sort)
+' "${data_file}" > /dev/null || {
+    echo "validate-data: ${data_file} has counts or project groups that do not match its prs" >&2
+    exit 1
+}

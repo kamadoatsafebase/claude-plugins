@@ -1,0 +1,8 @@
+{
+  "name": "approval-queue",
+  "description": "A live Forky page of your open PRs, with GitHub and Linear review links and a command that approves them all at once",
+  "author": {
+    "name": "Kevin Amado",
+    "url": "https://github.com/kamadorueda/claude-plugins"
+  }
+}
