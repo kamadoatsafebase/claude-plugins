@@ -379,18 +379,19 @@ terraform plan -input=false -lock=false -out=/tmp/pr812.plan</code></pre></div>
   </main>
 
   <section class="sticky bottom-0 z-10 bg-ink text-ground shadow-slip" aria-labelledby="answer-title">
-    <div class="mx-auto grid max-w-5xl gap-3 px-4 pb-[calc(1rem+env(safe-area-inset-bottom,0px))] pt-4 sm:px-6">
-      <div class="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
-        <h2 id="answer-title" class="font-mono text-[11px] font-medium uppercase tracking-[0.14em] text-ground/60">Your answer</h2>
-        <span id="answer-status" data-missing="true" aria-live="polite" class="text-sm font-semibold text-slip-rec data-[missing=true]:text-slip-warn">No decisions answered yet</span>
+    <div class="mx-auto grid max-w-5xl gap-2 px-4 pb-[calc(0.75rem+env(safe-area-inset-bottom,0px))] pt-3 sm:px-6">
+      <h2 id="answer-title" class="sr-only">Your answer</h2>
+      <div id="answer-panel" hidden>
+        <textarea id="answer" readonly rows="3" aria-label="Answer text" aria-describedby="answer-status" class="max-h-[40vh] min-h-[3.5rem] w-full resize-y rounded-xl border border-ground/15 bg-ground/5 px-4 py-3 font-mono text-[13px] leading-6 text-ground focus:border-slip-accent focus-visible:ring-slip-accent focus-visible:ring-offset-ink"></textarea>
       </div>
-      <div id="answer-progress" class="flex gap-1.5" aria-hidden="true"></div>
-      <textarea id="answer" readonly rows="2" aria-describedby="answer-status" class="max-h-36 min-h-[3.5rem] w-full resize-y rounded-xl border border-ground/15 bg-ground/5 px-4 py-3 font-mono text-[13px] leading-6 text-ground focus:border-slip-accent focus-visible:ring-slip-accent focus-visible:ring-offset-ink"></textarea>
       <div class="flex flex-wrap items-center gap-x-3 gap-y-2">
+        <span id="answer-status" data-missing="true" aria-live="polite" class="text-sm font-semibold text-slip-rec data-[missing=true]:text-slip-warn">No decisions answered yet</span>
+        <div id="answer-progress" class="flex min-w-16 flex-1 gap-1.5" aria-hidden="true"></div>
         <button type="button" id="copy-btn" class="slip-btn bg-slip-accent text-ink hover:brightness-110">Copy answer</button>
         <button type="button" id="send-btn" class="slip-btn border border-ground/30 text-ground hover:bg-ground/10" hidden>Send to Claude</button>
-        <span id="answer-msg" aria-live="polite" class="text-sm text-ground/70">Paste the answer in the chat.</span>
+        <button type="button" id="toggle-btn" aria-expanded="false" aria-controls="answer-panel" class="slip-btn px-3 text-ground/80 hover:bg-ground/10">Show text</button>
       </div>
+      <span id="answer-msg" aria-live="polite" class="text-xs text-ground/70 empty:hidden"></span>
     </div>
   </section>
 </div>
@@ -406,6 +407,9 @@ terraform plan -input=false -lock=false -out=/tmp/pr812.plan</code></pre></div>
   var msg = document.getElementById("answer-msg");
   var copyBtn = document.getElementById("copy-btn");
   var sendBtn = document.getElementById("send-btn");
+  var toggleBtn = document.getElementById("toggle-btn");
+  var panel = document.getElementById("answer-panel");
+  var uiKey = "decision-page:ui";
   var maxBytes = 4000;
   var comments = null;
   var sending = false;
@@ -520,7 +524,21 @@ terraform plan -input=false -lock=false -out=/tmp/pr812.plan</code></pre></div>
     });
   }
 
+  function setOpen(open) {
+    panel.hidden = !open;
+    toggleBtn.setAttribute("aria-expanded", open ? "true" : "false");
+    toggleBtn.textContent = open ? "Hide text" : "Show text";
+    try {
+      window.localStorage.setItem(uiKey, open ? "open" : "closed");
+    } catch (e) {}
+  }
+
+  toggleBtn.addEventListener("click", function () {
+    setOpen(panel.hidden);
+  });
+
   function selectAnswer() {
+    setOpen(true);
     answer.focus();
     answer.select();
     try {
@@ -622,6 +640,11 @@ terraform plan -input=false -lock=false -out=/tmp/pr812.plan</code></pre></div>
 
   restore();
   compose();
+  try {
+    setOpen(window.localStorage.getItem(uiKey) === "open");
+  } catch (e) {
+    setOpen(false);
+  }
 
   if (window.claude && typeof window.claude.use === "function") {
     window.claude.use("comments").then(function (namespace) {

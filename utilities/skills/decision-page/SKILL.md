@@ -77,7 +77,7 @@ Also list the items that wait on the user but need no decision: PRs to approve, 
    - No radio input has the `checked` attribute, not even the recommended one. The page starts with no answer selected.
    - Mark a fact that is not verified with `<span class="tag unverified">Not verified</span>`. Put evidence in `<ul class="evidence">`, one `<li>` per fact, with `<b>Checked</b>`, `<b>How</b>`, and `<b>Result</b>` labels.
    - Put commands in `<div class="scroll"><pre><code>`, and the table of parts in `<div class="scroll"><table>`. Use `class="readonly"` or `class="writes"` on the effect cell.
-   - Keep the sticky answer section, with `#answer`, `#answer-status`, `#answer-progress`, `#copy-btn`, `#send-btn`, and `#answer-msg`, as the last child of `#page`. Keep `id="page-title"` on the `<h1>`. The Send to Claude comment is anchored there.
+   - Keep the sticky answer section, with `#answer-panel`, `#answer`, `#answer-status`, `#answer-progress`, `#copy-btn`, `#send-btn`, `#toggle-btn`, and `#answer-msg`, as the last child of `#page`. Keep `id="page-title"` on the `<h1>`. The Send to Claude comment is anchored there.
 7. **Keep the page order**: header (purpose, date, project or milestone, one sentence on what the answers unblock), summary cards, one section per decision, "Also waiting on you, no decision needed", then the sticky answer bar.
 8. **Name the page.** The `<title>` stays on the first line. Make it a name of two to four words that names the decisions, for example `Queue Migration Decisions`.
 9. **Check before you publish.** Verify each item:
@@ -93,6 +93,7 @@ What the template already does, so you do not need to build it:
 - Light and dark color tokens as CSS variables, for `prefers-color-scheme` and `[data-theme="dark"]`, with an explicit body background. The Tailwind colors read these variables, so every class follows the theme.
 - Phone width with no horizontal scroll, visible keyboard focus, and reduced motion.
 - The answer line: `N: <option value>.`, plus ` Note: <text>.` when the user wrote a note. It shows a warning and a progress bar segment for each decision with no answer.
+- A slim answer bar that starts collapsed: one line with the status, progress, Copy, and a Show text toggle that opens the full answer text. The open or closed state is saved per viewer.
 - Copy with `navigator.clipboard.writeText` inside the click handler. If that fails, it selects the answer text and tells the user to press Cmd+C. No `alert()`, `confirm()`, or `prompt()`.
 - Picks and notes saved in `localStorage` inside try/catch. The page works when storage is blocked.
 - A "Send to Claude" button that shows only when the page can send (see Step 4).
