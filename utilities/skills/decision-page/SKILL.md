@@ -44,7 +44,7 @@ For each decision, write this content:
    - How secrets are handled. Show how a token is fetched (for example `gcloud auth print-access-token`), never its value.
 
    Later you run exactly these commands, with no changes. If a command must change, the decision must be asked again.
-5. **Two to four options.** Each option has a short title, what is good, what it costs, and what happens next. Mark exactly one option as recommended, and give the reason. Where it makes sense, add an option to change the approach, for example "change the commands first, I will say what to change".
+5. **Two to four options.** Each option has a short title, what is good, what it costs, and what happens next. Mark exactly one option as recommended, and give the reason. Recommend, but never pre-select: the user must pick every answer. Where it makes sense, add an option to change the approach, for example "change the commands first, I will say what to change".
 6. **Optional**: a collapsible "what happens next" list for the recommended option.
 
 Give each option a value that is a complete phrase. The pasted answer line must make sense in the chat without the page. Good: `yes, run the plan commands as written`. Bad: `yes`, `option A`.
@@ -74,6 +74,7 @@ Also list the items that wait on the user but need no decision: PRs to approve, 
    - Each decision has one note: `<textarea id="dN-note" data-note>` with a `<label for="dN-note">`, inside `<div class="note">`.
    - Each summary card is `<a class="summary-card" href="#dN" data-summary-for="dN">` with a `summary-num` and a `<span class="state" data-state>`.
    - The recommended option has `<span class="badge">Recommended</span>`, and a `<p class="why-rec">` after the fieldset gives the reason.
+   - No radio input has the `checked` attribute, not even the recommended one. The page starts with no answer selected.
    - Mark a fact that is not verified with `<span class="tag unverified">Not verified</span>`. Put evidence in `<ul class="evidence">`, one `<li>` per fact, with `<b>Checked</b>`, `<b>How</b>`, and `<b>Result</b>` labels.
    - Put commands in `<div class="scroll"><pre><code>`, and the table of parts in `<div class="scroll"><table>`. Use `class="readonly"` or `class="writes"` on the effect cell.
    - Keep the sticky answer section, with `#answer`, `#answer-status`, `#answer-progress`, `#copy-btn`, `#send-btn`, and `#answer-msg`, as the last child of `#page`. Keep `id="page-title"` on the `<h1>`. The Send to Claude comment is anchored there.
@@ -82,6 +83,7 @@ Also list the items that wait on the user but need no decision: PRs to approve, 
 9. **Check before you publish.** Verify each item:
    - No text from the template example remains.
    - Each decision has exactly one recommended option, and each option value is a complete phrase.
+   - No option is selected when the page loads: no radio input has `checked`.
    - Each command on the page is the exact command that you will run.
    - No secret, token, or credential is on the page.
    - The page contains no `<!doctype>`, `<html>`, `<head>`, or `<body>` tags. The publish step adds them.
