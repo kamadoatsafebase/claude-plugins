@@ -8,5 +8,8 @@ references="$(cd "${scripts_dir}/.." && pwd)/skills/refresh/references"
 mkdir -p "${site_dir}"
 
 "${scripts_dir}/build-data" "${state_dir}" "${site_dir}/data.json"
-cp "${references}/page.html" "${site_dir}/index.html"
+jq -c . "${site_dir}/data.json" | sed 's#</#<\\/#g' > "${site_dir}/.initial-data"
+awk -v data="${site_dir}/.initial-data" '$0 == "__INITIAL_DATA__" { while ((getline line < data) > 0) print line; next } { print }' \
+    "${references}/page.html" > "${site_dir}/index.html"
+rm "${site_dir}/.initial-data"
 cp "${references}/data.schema.json" "${site_dir}/schema.json"

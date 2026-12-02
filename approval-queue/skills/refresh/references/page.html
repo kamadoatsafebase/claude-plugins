@@ -4,89 +4,112 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Approval Queue</title>
-<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%232c6a4c'/%3E%3Cpath d='M9 16.5l4.5 4.5L23 11.5' fill='none' stroke='white' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230f5f5c'/%3E%3Cpath d='M9 16.5l4.5 4.5L23 11.5' fill='none' stroke='white' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=Instrument+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=optional">
 <style>
 :root {
   color-scheme: light;
-  --ground: #f2f3ef;
-  --surface: #ffffff;
-  --ink: #1a1f1c;
-  --muted: #69716c;
-  --line: #dde0d9;
-  --accent: #2c6a4c;
-  --accent-soft: #e2eee6;
-  --add: #2a7a3f;
-  --del: #b5402f;
-  --warn: #9a5b00;
-  --warn-soft: #f7ead2;
-  --danger-soft: #f6e0db;
-  --code-ground: #1c211e;
-  --code-ink: #dfe6e0;
-  --code-dim: #87938b;
-  --code-url: #9fd8b5;
-  --shadow: 0 1px 2px rgba(26, 31, 28, .06), 0 8px 24px rgba(26, 31, 28, .06);
+  --ground: #f4f6f3;
+  --surface: #fffefb;
+  --ink: #13222a;
+  --muted: #4a5b60;
+  --line: #d9e3de;
+  --accent: #0f6b68;
+  --accent-soft: #dcefec;
+  --add: #1d6b4a;
+  --del: #9a2b2b;
+  --warn: #8a5a00;
+  --warn-soft: #f3e8c9;
+  --danger-soft: #f6e0de;
+  --band: #0f5f5c;
+  --on-band: #f6fbf9;
+  --on-band-muted: #bfdcd6;
+  --on-band-accent: #f0dbab;
+  --on-band-line: rgba(255, 255, 255, .4);
+  --gold: #d6b36a;
+  --gold-ink: #1b1403;
+  --code-ground: #0a4442;
+  --code-ink: #f6fbf9;
+  --code-dim: #8fbab3;
+  --code-url: #f0dbab;
+  --shadow: 0 1px 2px rgba(19, 34, 42, .05), 0 8px 24px rgba(19, 34, 42, .06);
   --display: "Bricolage Grotesque", "Avenir Next", system-ui, sans-serif;
-  --body: "Instrument Sans", "Helvetica Neue", system-ui, sans-serif;
-  --mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, monospace;
+  --body: "Inter", "Helvetica Neue", system-ui, sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace;
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
     color-scheme: dark;
-    --ground: #111412;
-    --surface: #191d1b;
-    --ink: #e5e9e5;
-    --muted: #8f9892;
-    --line: #2a302c;
-    --accent: #72c79d;
-    --accent-soft: #1f2e26;
-    --add: #6cc584;
-    --del: #ef8a76;
-    --warn: #e8b45f;
-    --warn-soft: #2e2617;
-    --danger-soft: #34201b;
-    --code-ground: #0b0d0c;
-    --code-ink: #dfe6e0;
-    --code-dim: #6f7a73;
-    --code-url: #9fd8b5;
+    --ground: #0b1615;
+    --surface: #111f1e;
+    --ink: #e4eeeb;
+    --muted: #9bb1ac;
+    --line: #213431;
+    --accent: #5cc2b9;
+    --accent-soft: #123130;
+    --add: #6cc59a;
+    --del: #ef8f84;
+    --warn: #e3b55d;
+    --warn-soft: #2e2512;
+    --danger-soft: #331d1b;
+    --band: #0a4442;
+    --on-band: #f6fbf9;
+    --on-band-muted: #a9cdc6;
+    --on-band-accent: #f0dbab;
+    --on-band-line: rgba(255, 255, 255, .3);
+    --gold: #d6b36a;
+    --gold-ink: #1b1403;
+    --code-ground: #06201f;
+    --code-ink: #e4eeeb;
+    --code-dim: #6f948e;
+    --code-url: #f0dbab;
     --shadow: 0 1px 2px rgba(0, 0, 0, .3), 0 8px 24px rgba(0, 0, 0, .25);
   }
 }
 :root[data-theme="dark"] {
   color-scheme: dark;
-  --ground: #111412;
-  --surface: #191d1b;
-  --ink: #e5e9e5;
-  --muted: #8f9892;
-  --line: #2a302c;
-  --accent: #72c79d;
-  --accent-soft: #1f2e26;
-  --add: #6cc584;
-  --del: #ef8a76;
-  --warn: #e8b45f;
-  --warn-soft: #2e2617;
-  --danger-soft: #34201b;
-  --code-ground: #0b0d0c;
-  --code-ink: #dfe6e0;
-  --code-dim: #6f7a73;
-  --code-url: #9fd8b5;
+  --ground: #0b1615;
+  --surface: #111f1e;
+  --ink: #e4eeeb;
+  --muted: #9bb1ac;
+  --line: #213431;
+  --accent: #5cc2b9;
+  --accent-soft: #123130;
+  --add: #6cc59a;
+  --del: #ef8f84;
+  --warn: #e3b55d;
+  --warn-soft: #2e2512;
+  --danger-soft: #331d1b;
+  --band: #0a4442;
+  --on-band: #f6fbf9;
+  --on-band-muted: #a9cdc6;
+  --on-band-accent: #f0dbab;
+  --on-band-line: rgba(255, 255, 255, .3);
+  --gold: #d6b36a;
+  --gold-ink: #1b1403;
+  --code-ground: #06201f;
+  --code-ink: #e4eeeb;
+  --code-dim: #6f948e;
+  --code-url: #f0dbab;
   --shadow: 0 1px 2px rgba(0, 0, 0, .3), 0 8px 24px rgba(0, 0, 0, .25);
 }
 
 * { box-sizing: border-box; }
+html { scrollbar-gutter: stable; }
+[hidden] { display: none !important; }
 body {
   background: var(--ground);
   color: var(--ink);
   font-family: var(--body);
   font-size: 15px;
   line-height: 1.5;
-  padding-inline: 16px;
-  padding-block: 40px 64px;
   margin: 0;
 }
-.wrap { max-width: 880px; margin: 0 auto; display: grid; gap: 36px; }
+.wrap { max-width: 912px; margin: 0 auto; display: grid; gap: 36px; padding: 36px 16px 64px; }
+.band { background: var(--band); color: var(--on-band); padding: 40px 16px 32px; }
+.band header { max-width: 880px; margin: 0 auto; }
 
 header { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 16px; }
 .eyebrow {
@@ -94,8 +117,9 @@ header { display: flex; flex-wrap: wrap; align-items: end; justify-content: spac
   font-size: 12px;
   letter-spacing: .06em;
   text-transform: uppercase;
-  color: var(--muted);
+  color: var(--on-band-muted);
   margin: 0 0 6px;
+  min-height: 1.5em;
 }
 h1 {
   font-family: var(--display);
@@ -106,18 +130,18 @@ h1 {
   margin: 0;
   text-wrap: balance;
 }
-.tally { font-variant-numeric: tabular-nums; color: var(--accent); }
+.tally { font-variant-numeric: tabular-nums; color: var(--on-band-accent); }
 .fresh {
   display: inline-flex;
   align-items: center;
   gap: 8px;
   margin: 10px 0 0;
   font-size: 13px;
-  color: var(--muted);
+  color: var(--on-band-muted);
   font-variant-numeric: tabular-nums;
 }
-.dot { width: 8px; height: 8px; border-radius: 50%; background: var(--add); box-shadow: 0 0 0 3px var(--accent-soft); }
-.fresh.stale .dot { background: var(--del); }
+.dot { width: 8px; height: 8px; border-radius: 50%; background: #7fd8ac; box-shadow: 0 0 0 3px rgba(127, 216, 172, .25); }
+.fresh.stale .dot { background: #ffb3a8; box-shadow: 0 0 0 3px rgba(255, 179, 168, .25); }
 .bulk { display: flex; flex-wrap: wrap; gap: 8px; }
 button {
   font: inherit;
@@ -135,6 +159,11 @@ button:focus-visible, a:focus-visible, input:focus-visible + .box { outline: 2px
 .primary { background: var(--accent); border-color: var(--accent); color: var(--surface); min-width: 132px; }
 .primary:hover { border-color: var(--accent); filter: brightness(1.08); }
 .primary:disabled { opacity: .5; cursor: not-allowed; filter: none; }
+.band button { background: transparent; color: var(--on-band); border-color: var(--on-band-line); }
+.band button:hover { border-color: var(--on-band); }
+.band .primary { background: var(--gold); border-color: var(--gold); color: var(--gold-ink); }
+.band .primary:hover { border-color: var(--gold); }
+.band button:focus-visible { outline-color: var(--on-band-accent); }
 
 .section { display: grid; gap: 14px; }
 .section-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 6px 12px; }
@@ -277,7 +306,7 @@ h2:hover .anchor, h3:hover .anchor, .anchor:focus-visible { opacity: 1; }
 </style>
 </head>
 <body>
-<div class="wrap">
+<div class="band">
   <header>
     <div>
       <p class="eyebrow" id="eyebrow"></p>
@@ -291,13 +320,15 @@ h2:hover .anchor, h3:hover .anchor, .anchor:focus-visible { opacity: 1; }
       <button type="button" id="none">Clear</button>
     </div>
   </header>
+</div>
+<div class="wrap">
 
   <section class="section" id="ready">
     <div class="section-head">
       <h2>Ready for review</h2>
       <p class="section-note" id="ready-note"></p>
     </div>
-    <div id="ready"></div>
+    <div id="ready-list"></div>
   </section>
 
   <section class="section attention" id="needs-attention" hidden>
@@ -346,6 +377,9 @@ h2:hover .anchor, h3:hover .anchor, .anchor:focus-visible { opacity: 1; }
   </section>
 </div>
 
+<script type="application/json" id="initial-data">
+__INITIAL_DATA__
+</script>
 <script>
 const GH_ICON = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38v-1.34c-2.23.48-2.7-1.07-2.7-1.07-.36-.92-.89-1.17-.89-1.17-.73-.5.06-.49.06-.49.8.06 1.23.83 1.23.83.72 1.23 1.88.87 2.34.67.07-.52.28-.87.51-1.07-1.78-.2-3.65-.89-3.65-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82A7.6 7.6 0 0 1 8 3.87c.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48v2.2c0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg>';
 const LIN_ICON = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M.2 9.8 6.2 15.8A8 8 0 0 1 .2 9.8Zm-.2-2 8.2 8.2a8 8 0 0 0 1.6-.25L.25 6.2A8 8 0 0 0 0 7.8Zm.7-3 10.5 10.5c.4-.19.79-.41 1.15-.66L1.36 3.65c-.25.36-.47.75-.66 1.15Zm1.7-2.25A8 8 0 1 1 13.45 13.6Z"/></svg>';
@@ -423,7 +457,7 @@ function renderLists() {
     (a === NO_PROJECT) - (b === NO_PROJECT) || groups.get(b).length - groups.get(a).length || a.localeCompare(b));
 
   $("ready-note").textContent = `${plural(ready.length, "PR", "PRs")} in ${plural(names.length, "project", "projects")}`;
-  $("ready").innerHTML = ready.length
+  $("ready-list").innerHTML = ready.length
     ? `<div class="section" style="gap:22px">${names.map(name => `<div class="group">
         <h3 id="project-${esc(groups.get(name)[0].projectSlug || "none")}">${esc(name)} <span class="count">${groups.get(name).length}</span></h3>
         <ul class="list">${groups.get(name).map(row).join("")}</ul>
@@ -504,6 +538,21 @@ function tick() {
   $("fresh").title = updatedAt.toLocaleString();
 }
 
+function apply(data) {
+  if (!data || !Array.isArray(data.prs)) return false;
+  if (updatedAt && new Date(data.updatedAt).getTime() === updatedAt.getTime()) return true;
+  PRS = data.prs;
+  updatedAt = new Date(data.updatedAt);
+  renderLists();
+  render();
+  tick();
+  return true;
+}
+
+function initial() {
+  try { return apply(JSON.parse($("initial-data").textContent)); } catch (e) { return false; }
+}
+
 async function load() {
   try {
     const res = await fetch(`data.json?t=${Date.now()}`, { cache: "no-store" });
@@ -511,12 +560,7 @@ async function load() {
     const text = await res.text();
     if (text === lastPayload) return;
     lastPayload = text;
-    const data = JSON.parse(text);
-    PRS = data.prs;
-    updatedAt = new Date(data.updatedAt);
-    renderLists();
-    render();
-    tick();
+    apply(JSON.parse(text));
   } catch (e) {}
 }
 
@@ -580,7 +624,7 @@ $("docs-example").textContent = [
 addAnchors(document);
 jumpToHash();
 render();
-load();
+if (!initial()) load();
 setInterval(tick, 1000);
 setInterval(load, POLL_MS);
 </script>

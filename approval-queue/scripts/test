@@ -29,6 +29,9 @@ for case_dir in "${fixtures}"/mixed "${fixtures}"/empty; do
         diff <(jq --sort-keys . "${case_dir}/expected.json") <(jq --sort-keys . "${state}/site/data.json")
     check "${case_name}: site has index.html and schema.json" \
         test -f "${state}/site/index.html" -a -f "${state}/site/schema.json"
+    check "${case_name}: index.html embeds data.json" \
+        diff <(jq --sort-keys . "${state}/site/data.json") \
+            <(awk '/id="initial-data"/ { on = 1; next } on && /<\/script>/ { exit } on' "${state}/site/index.html" | jq --sort-keys .)
 done
 
 check "invalid: validate-data rejects a broken file" \
