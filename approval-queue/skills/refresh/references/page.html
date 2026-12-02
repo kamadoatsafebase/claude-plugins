@@ -36,6 +36,8 @@ try {
   --on-band-line: rgba(255, 255, 255, .4);
   --gold: #d6b36a;
   --gold-ink: #1b1403;
+  --accent-contrast: #fffefb;
+  --band-border: transparent;
   --code-ground: #0a4442;
   --code-ink: #f6fbf9;
   --code-dim: #8fbab3;
@@ -48,57 +50,61 @@ try {
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
     color-scheme: dark;
-    --ground: #0b1615;
-    --surface: #111f1e;
-    --ink: #e4eeeb;
-    --muted: #9bb1ac;
-    --line: #213431;
-    --accent: #5cc2b9;
-    --accent-soft: #123130;
-    --add: #6cc59a;
-    --del: #ef8f84;
-    --warn: #e3b55d;
-    --warn-soft: #2e2512;
-    --danger-soft: #331d1b;
-    --band: #0a4442;
-    --on-band: #f6fbf9;
-    --on-band-muted: #a9cdc6;
-    --on-band-accent: #f0dbab;
-    --on-band-line: rgba(255, 255, 255, .3);
-    --gold: #d6b36a;
+    --ground: #0b1a20;
+    --surface: #12242b;
+    --ink: #eef1f3;
+    --muted: #b2c0c6;
+    --line: #243a43;
+    --accent: #d4b06a;
+    --accent-soft: #2b2614;
+    --add: #7fd0a8;
+    --del: #f0a5a0;
+    --warn: #e6c27a;
+    --warn-soft: #2b2614;
+    --danger-soft: #3a1c1d;
+    --band: #0b1a20;
+    --on-band: #eef1f3;
+    --on-band-muted: #b2c0c6;
+    --on-band-accent: #d4b06a;
+    --on-band-line: #243a43;
+    --gold: #d4b06a;
     --gold-ink: #1b1403;
-    --code-ground: #06201f;
-    --code-ink: #e4eeeb;
-    --code-dim: #6f948e;
-    --code-url: #f0dbab;
+    --accent-contrast: #1b1403;
+    --band-border: #243a43;
+    --code-ground: #08141a;
+    --code-ink: #eef1f3;
+    --code-dim: #93a3aa;
+    --code-url: #e8c98a;
     --shadow: 0 1px 2px rgba(0, 0, 0, .3), 0 8px 24px rgba(0, 0, 0, .25);
   }
 }
 :root[data-theme="dark"] {
   color-scheme: dark;
-  --ground: #0b1615;
-  --surface: #111f1e;
-  --ink: #e4eeeb;
-  --muted: #9bb1ac;
-  --line: #213431;
-  --accent: #5cc2b9;
-  --accent-soft: #123130;
-  --add: #6cc59a;
-  --del: #ef8f84;
-  --warn: #e3b55d;
-  --warn-soft: #2e2512;
-  --danger-soft: #331d1b;
-  --band: #0a4442;
-  --on-band: #f6fbf9;
-  --on-band-muted: #a9cdc6;
-  --on-band-accent: #f0dbab;
-  --on-band-line: rgba(255, 255, 255, .3);
-  --gold: #d6b36a;
+  --ground: #0b1a20;
+  --surface: #12242b;
+  --ink: #eef1f3;
+  --muted: #b2c0c6;
+  --line: #243a43;
+  --accent: #d4b06a;
+  --accent-soft: #2b2614;
+  --add: #7fd0a8;
+  --del: #f0a5a0;
+  --warn: #e6c27a;
+  --warn-soft: #2b2614;
+  --danger-soft: #3a1c1d;
+  --band: #0b1a20;
+  --on-band: #eef1f3;
+  --on-band-muted: #b2c0c6;
+  --on-band-accent: #d4b06a;
+  --on-band-line: #243a43;
+  --gold: #d4b06a;
   --gold-ink: #1b1403;
-  --code-ground: #06201f;
-  --code-ink: #e4eeeb;
-  --code-dim: #6f948e;
-  --code-url: #f0dbab;
+  --accent-contrast: #1b1403;
+  --band-border: #243a43;
+  --code-ground: #08141a;
+  --code-ink: #eef1f3;
+  --code-dim: #93a3aa;
+  --code-url: #e8c98a;
   --shadow: 0 1px 2px rgba(0, 0, 0, .3), 0 8px 24px rgba(0, 0, 0, .25);
 }
 
@@ -114,7 +120,7 @@ body {
   margin: 0;
 }
 .wrap { max-width: 912px; margin: 0 auto; display: grid; gap: 36px; padding: 36px 16px 64px; }
-.band { background: var(--band); color: var(--on-band); padding: 40px 16px 32px; }
+.band { background: var(--band); color: var(--on-band); padding: 40px 16px 32px; border-bottom: 1px solid var(--band-border); }
 .band header { max-width: 880px; margin: 0 auto; }
 
 header { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 16px; }
@@ -162,7 +168,7 @@ button {
 }
 button:hover { border-color: var(--muted); }
 button:focus-visible, a:focus-visible, input:focus-visible + .box { outline: 2px solid var(--accent); outline-offset: 2px; }
-.primary { background: var(--accent); border-color: var(--accent); color: var(--surface); min-width: 132px; }
+.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-contrast); min-width: 132px; }
 .primary:hover { border-color: var(--accent); filter: brightness(1.08); }
 .primary:disabled { opacity: .5; cursor: not-allowed; filter: none; }
 .band button { background: transparent; color: var(--on-band); border-color: var(--on-band-line); }
