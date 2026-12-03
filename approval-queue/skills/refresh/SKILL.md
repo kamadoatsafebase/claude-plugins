@@ -48,7 +48,9 @@ Use `null` when the issue has no project or a lookup fails.
 
 ## Step 4 — Get the Linear review links
 
-Call the Linear MCP tool `list_diffs` with `author: "me"`, `status: "open"`, and `limit: 100`. If `hasNextPage` is true, call it again with the `cursor` until it is false.
+Call the Linear MCP tool `list_diffs` twice in parallel, with `author: "me"` and `limit: 100`: once with `status: "open"` and once with `status: "inReview"`. Linear moves a PR to `inReview` as soon as anyone reviews it, even when GitHub still needs more approvals, so `open` alone misses those PRs. For each call, if `hasNextPage` is true, call it again with the `cursor` until it is false.
+
+Then call `get_diff` with `urlOrId: "<PR URL>"`, in parallel, for each PR URL in `~/.claude/approval-queue/gh.json` that no diff returned. Add each one that is found. Skip the ones that fail.
 
 Write `~/.claude/approval-queue/linear.json` as a JSON array with one object per diff:
 
