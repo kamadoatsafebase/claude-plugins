@@ -88,7 +88,8 @@ body {
   line-height: 1.5;
   margin: 0;
 }
-.wrap { max-width: 912px; margin: 0 auto; display: grid; gap: 36px; padding: 36px 16px 64px; }
+.wrap { max-width: 912px; margin: 0 auto; display: grid; gap: 40px; padding: 40px 16px 96px; }
+.wrap > section + section { padding-top: 40px; border-top: 1px solid var(--line); }
 .band { background: var(--band); color: var(--on-band); padding: 40px 16px 32px; border-bottom: 1px solid var(--band-border); }
 .band header { max-width: 880px; margin: 0 auto; }
 
@@ -148,7 +149,7 @@ button:focus-visible, a:focus-visible, input:focus-visible + .box { outline: 2px
 .theme { display: inline-grid; place-items: center; padding: 7px 10px; }
 .theme svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 
-.section { display: grid; gap: 14px; }
+.section { display: grid; gap: 18px; }
 .section-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 6px 12px; }
 h2 { font-family: var(--display); font-weight: 600; font-size: 22px; letter-spacing: -.01em; margin: 0; }
 .section-note { font-size: 13px; color: var(--muted); margin: 0; }
@@ -309,6 +310,30 @@ pre .url { color: var(--code-url); }
 .table-wrap { overflow-x: auto; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; }
 
 [id] { scroll-margin-top: 24px; }
+.toc { display: none; }
+@media (min-width: 1200px) {
+  .layout { display: grid; grid-template-columns: minmax(0, 1fr) 220px; gap: 40px; max-width: 1180px; margin: 0 auto; padding-inline: 16px; }
+  .layout .wrap { max-width: none; margin: 0; padding-inline: 0; }
+  .band header { max-width: 1148px; }
+  .toc { display: block; position: sticky; top: 0; align-self: start; max-height: 100vh; overflow-y: auto; padding: 40px 0 24px; font-size: 13px; }
+}
+.toc-title { font-family: var(--mono); font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin: 0 0 10px; }
+.toc ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
+.toc ul ul { margin: 2px 0 6px 10px; padding-left: 10px; border-left: 1px solid var(--line); }
+.toc a {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 4px 8px;
+  border-radius: 6px;
+  color: var(--muted);
+  text-decoration: none;
+}
+.toc > ul > li > a { color: var(--ink); font-weight: 500; }
+.toc a:hover { background: var(--accent-soft); color: var(--ink); }
+.toc a.active { background: var(--accent-soft); color: var(--accent); }
+.toc .n { font-family: var(--mono); font-size: 12px; font-variant-numeric: tabular-nums; }
+.toc span:first-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .anchor {
   margin-left: 8px;
   color: var(--muted);
@@ -347,6 +372,7 @@ h2:hover .anchor, h3:hover .anchor, .anchor:focus-visible { opacity: 1; }
     </div>
   </header>
 </div>
+<div class="layout">
 <div class="wrap">
 
   <div class="toolbar">
@@ -406,6 +432,11 @@ h2:hover .anchor, h3:hover .anchor, .anchor:focus-visible { opacity: 1; }
     <h3>Auto-approve the projects you trust</h3>
     <pre id="docs-example"></pre>
   </section>
+</div>
+<nav class="toc" aria-label="On this page">
+  <p class="toc-title">On this page</p>
+  <ul id="toc-list"></ul>
+</nav>
 </div>
 
 <div class="dock" id="dock" hidden>
@@ -498,7 +529,7 @@ function renderLists() {
   GROUPS = {};
   $("ready-note").textContent = `${plural(ready.length, "PR", "PRs")} in ${plural(names.length, "project", "projects")}`;
   $("ready-list").innerHTML = ready.length
-    ? `<div class="section" style="gap:22px">${names.map(name => {
+    ? `<div class="section" style="gap:32px">${names.map(name => {
         const prs = groups.get(name);
         const slug = prs[0].projectSlug || (name === NO_PROJECT ? "none" : name.toLowerCase().replace(/[^a-z0-9]+/g, "-"));
         return group(`project-${slug}`, name, prs);
@@ -617,6 +648,35 @@ function render() {
     : "Press <kbd>/</kbd> to filter. Select all and Clear act on the PRs you can see.";
   $("dock-count").textContent = `${n} of ${PRS.length} selected`;
   $("copy-dock").disabled = !cmd;
+  renderToc();
+}
+
+const shownSection = el => el && !el.hidden && !el.classList.contains("filtered-out");
+function tocLink(id, text, n) {
+  return `<a href="#${esc(id)}" data-toc="${esc(id)}"><span>${esc(text)}</span>${n == null ? "" : `<span class="n">${n}</span>`}</a>`;
+}
+function renderToc() {
+  const items = ["ready", "needs-attention", "approve", "data"].filter(id => shownSection($(id))).map(id => {
+    const section = $(id);
+    const title = section.querySelector("h2").firstChild.textContent.trim();
+    const groups = [...section.querySelectorAll(".group[data-group]")].filter(shownSection);
+    const count = groups.reduce((sum, g) => sum + visible(GROUPS[g.dataset.group] || []).length, 0);
+    const sub = id === "ready" && groups.length
+      ? `<ul>${groups.map(g => tocLink(g.dataset.group, g.querySelector("h3").firstChild.textContent.trim(), visible(GROUPS[g.dataset.group]).length)).map(a => `<li>${a}</li>`).join("")}</ul>`
+      : "";
+    return `<li>${tocLink(id, title, groups.length ? count : null)}${sub}</li>`;
+  });
+  $("toc-list").innerHTML = items.join("");
+  updateToc();
+}
+function updateToc() {
+  const links = [...document.querySelectorAll("[data-toc]")];
+  let active = null;
+  links.forEach(a => {
+    const el = document.getElementById(a.dataset.toc);
+    if (el && el.getBoundingClientRect().top < 140) active = a;
+  });
+  links.forEach(a => a.classList.toggle("active", a === active));
 }
 
 function tick() {
@@ -713,7 +773,7 @@ document.body.addEventListener("click", e => {
 
 const band = document.querySelector(".band");
 const updateDock = () => { $("dock").hidden = band.getBoundingClientRect().bottom > 0; };
-addEventListener("scroll", updateDock, { passive: true });
+addEventListener("scroll", () => { updateDock(); updateToc(); }, { passive: true });
 updateDock();
 
 function flash(btn, label) {
