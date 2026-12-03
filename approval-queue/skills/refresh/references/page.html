@@ -237,6 +237,48 @@ h3 .count { font-family: var(--mono); font-size: 12px; font-weight: 400; }
 .links a:hover { border-bottom-color: var(--ink); }
 .links svg { width: 14px; height: 14px; fill: currentColor; }
 .empty { padding: 22px 18px; color: var(--muted); text-align: center; }
+.group-head { display: flex; align-items: center; gap: 10px; min-height: 30px; }
+.gpick { display: inline-grid; cursor: pointer; }
+.gpick input { position: absolute; opacity: 0; pointer-events: none; }
+.gpick .box { grid-row: auto; margin-top: 0; width: 18px; height: 18px; }
+.box .dash { display: none; width: 8px; height: 2px; border-radius: 1px; background: var(--surface); }
+.pick input:checked + .box, .gpick input:checked + .box, .gpick input:indeterminate + .box { background: var(--accent); border-color: var(--accent); }
+.gpick input:checked + .box svg { opacity: 1; }
+.gpick input:indeterminate + .box svg { opacity: 0; }
+.gpick input:indeterminate + .box .dash { display: block; }
+.mini { margin-left: auto; font-size: 13px; padding: 4px 10px; white-space: nowrap; }
+.filtered-out { display: none !important; }
+.toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
+.toolbar input {
+  flex: 1 1 260px;
+  font: inherit;
+  color: var(--ink);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 9px 14px;
+}
+.toolbar input:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.toolbar .hint { font-size: 13px; color: var(--muted); }
+kbd { font-family: var(--mono); font-size: 12px; border: 1px solid var(--line); border-bottom-width: 2px; border-radius: 5px; padding: 0 5px; }
+.dock {
+  position: fixed;
+  left: 50%;
+  bottom: 16px;
+  transform: translateX(-50%);
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  max-width: calc(100% - 32px);
+  padding: 8px 8px 8px 18px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  box-shadow: var(--shadow);
+  font-variant-numeric: tabular-nums;
+}
+.dock span { font-size: 14px; white-space: nowrap; margin-right: 4px; }
 
 
 pre {
@@ -307,6 +349,11 @@ h2:hover .anchor, h3:hover .anchor, .anchor:focus-visible { opacity: 1; }
 </div>
 <div class="wrap">
 
+  <div class="toolbar">
+    <input type="search" id="filter" placeholder="Filter by title, repo, ticket or project" aria-label="Filter PRs">
+    <span class="hint" id="filter-hint">Press <kbd>/</kbd> to filter. Select all and Clear act on the PRs you can see.</span>
+  </div>
+
   <section class="section" id="ready">
     <div class="section-head">
       <h2>Ready for review</h2>
@@ -361,6 +408,12 @@ h2:hover .anchor, h3:hover .anchor, .anchor:focus-visible { opacity: 1; }
   </section>
 </div>
 
+<div class="dock" id="dock" hidden>
+  <span id="dock-count"></span>
+  <button type="button" class="primary" id="copy-dock">Copy approve command</button>
+  <button type="button" id="none-dock">Clear</button>
+</div>
+
 <script type="application/json" id="initial-data">
 __INITIAL_DATA__
 </script>
@@ -386,6 +439,8 @@ try { choices = JSON.parse(localStorage.getItem(STORE) || "{}"); } catch (e) {}
 const save = () => { try { localStorage.setItem(STORE, JSON.stringify(choices)); } catch (e) {} };
 
 let PRS = [];
+let GROUPS = {};
+let filterText = "";
 let repos = [];
 let updatedAt = null;
 let lastPayload = "";
@@ -440,19 +495,43 @@ function renderLists() {
   const names = [...groups.keys()].sort((a, b) =>
     (a === NO_PROJECT) - (b === NO_PROJECT) || groups.get(b).length - groups.get(a).length || a.localeCompare(b));
 
+  GROUPS = {};
   $("ready-note").textContent = `${plural(ready.length, "PR", "PRs")} in ${plural(names.length, "project", "projects")}`;
   $("ready-list").innerHTML = ready.length
-    ? `<div class="section" style="gap:22px">${names.map(name => `<div class="group">
-        <h3 id="project-${esc(groups.get(name)[0].projectSlug || "none")}">${esc(name)} <span class="count">${groups.get(name).length}</span></h3>
-        <ul class="list">${groups.get(name).map(row).join("")}</ul>
-      </div>`).join("")}</div>`
+    ? `<div class="section" style="gap:22px">${names.map(name => {
+        const prs = groups.get(name);
+        const slug = prs[0].projectSlug || (name === NO_PROJECT ? "none" : name.toLowerCase().replace(/[^a-z0-9]+/g, "-"));
+        return group(`project-${slug}`, name, prs);
+      }).join("")}</div>`
     : '<ul class="list"><li class="empty">No open PRs are ready for review right now.</li></ul>';
 
   $("needs-attention").hidden = !attention.length;
-  $("attention").innerHTML = attention.length ? `<ul class="list">${attention.map(row).join("")}</ul>` : "";
+  $("attention").innerHTML = attention.length ? group("attention-all", "All PRs that need attention", attention) : "";
   addAnchors(document);
   jumpToHash();
 }
+
+function group(key, name, prs) {
+  GROUPS[key] = prs.map(p => p.url);
+  return `<div class="group" data-group="${esc(key)}">
+    <div class="group-head">
+      <label class="gpick" title="Select or clear every PR in ${esc(name)}">
+        <input type="checkbox" data-group-pick="${esc(key)}" aria-label="Select every PR in ${esc(name)}">
+        <span class="box">${CHECK}<i class="dash"></i></span>
+      </label>
+      <h3 id="${esc(key)}">${esc(name)} <span class="count">${prs.length}</span></h3>
+      <button type="button" class="mini" data-group-copy="${esc(key)}" title="Copies the approve command for every PR you can see in ${esc(name)}">Approve all ${prs.length}</button>
+    </div>
+    <ul class="list">${prs.map(row).join("")}</ul>
+  </div>`;
+}
+
+function matches(p) {
+  if (!filterText) return true;
+  const hay = [p.title, p.repo, `#${p.number}`, p.project || NO_PROJECT].join(" ").toLowerCase();
+  return filterText.split(/\s+/).every(w => hay.includes(w));
+}
+const visible = urls => urls.filter(u => matches(PRS.find(p => p.url === u)));
 
 function addAnchors(root) {
   root.querySelectorAll("h2, h3[id]").forEach(h => {
@@ -485,7 +564,10 @@ function jumpToHash() {
 }
 
 function command() {
-  const urls = selectedPrs().map(p => p.url);
+  return commandFor(selectedPrs().map(p => p.url));
+}
+
+function commandFor(urls) {
   if (!urls.length) return "";
   return "printf '%s\\n' \\\n" + urls.map(u => `  ${u} \\\n`).join("") + "  | xargs -P 0 -I '{}' gh pr review '{}' --approve";
 }
@@ -506,10 +588,35 @@ function render() {
     : '<span class="dim"># Select at least one PR to build the command.</span>';
   $("copy-slack").title = `Copies: ${slackText()}: ${pageUrl()}`;
   document.querySelectorAll(".pr").forEach(li => {
-    const on = isOn(PRS.find(p => p.url === li.dataset.url));
+    const p = PRS.find(p => p.url === li.dataset.url);
+    const on = isOn(p);
     li.classList.toggle("off", !on);
+    li.classList.toggle("filtered-out", !matches(p));
     li.querySelector("input").checked = on;
   });
+  let shown = 0;
+  const shownIn = {};
+  document.querySelectorAll(".group[data-group]").forEach(g => {
+    const urls = visible(GROUPS[g.dataset.group] || []);
+    shown += urls.length;
+    const section = g.closest("section").id;
+    shownIn[section] = (shownIn[section] || 0) + urls.length;
+    g.classList.toggle("filtered-out", !urls.length);
+    const on = urls.filter(u => isOn(PRS.find(p => p.url === u))).length;
+    const box = g.querySelector("[data-group-pick]");
+    box.checked = urls.length > 0 && on === urls.length;
+    box.indeterminate = on > 0 && on < urls.length;
+    const btn = g.querySelector("[data-group-copy]");
+    if (!btn.dataset.label || btn.textContent === btn.dataset.label) {
+      btn.textContent = btn.dataset.label = `Approve all ${urls.length}`;
+    }
+  });
+  ["ready", "needs-attention"].forEach(id => $(id).classList.toggle("filtered-out", !!filterText && !shownIn[id]));
+  $("filter-hint").innerHTML = filterText
+    ? `${plural(shown, "PR matches", "PRs match")}. Select all and Clear act on these.`
+    : "Press <kbd>/</kbd> to filter. Select all and Clear act on the PRs you can see.";
+  $("dock-count").textContent = `${n} of ${PRS.length} selected`;
+  $("copy-dock").disabled = !cmd;
 }
 
 function tick() {
@@ -566,14 +673,48 @@ $("theme").addEventListener("click", () => {
 paintTheme();
 
 document.body.addEventListener("change", e => {
+  const key = e.target.dataset.groupPick;
+  if (key) {
+    visible(GROUPS[key] || []).forEach(u => (choices[u] = e.target.checked));
+    save();
+    render();
+    return;
+  }
   const li = e.target.closest(".pr");
   if (!li) return;
   choices[li.dataset.url] = e.target.checked;
   save();
   render();
 });
-$("all").onclick = () => { PRS.forEach(p => (choices[p.url] = true)); save(); render(); };
-$("none").onclick = () => { PRS.forEach(p => (choices[p.url] = false)); save(); render(); };
+const setVisible = on => { PRS.filter(matches).forEach(p => (choices[p.url] = on)); save(); render(); };
+$("all").onclick = () => setVisible(true);
+$("none").onclick = $("none-dock").onclick = () => setVisible(false);
+
+$("filter").addEventListener("input", e => { filterText = e.target.value.trim().toLowerCase(); render(); });
+$("filter").addEventListener("keydown", e => {
+  if (e.key === "Escape") { e.target.value = ""; filterText = ""; render(); e.target.blur(); }
+});
+document.addEventListener("keydown", e => {
+  if (e.key !== "/" || e.metaKey || e.ctrlKey || e.altKey) return;
+  if (e.target.closest("input, textarea, [contenteditable]")) return;
+  e.preventDefault();
+  $("filter").focus();
+});
+
+document.body.addEventListener("click", e => {
+  const btn = e.target.closest("[data-group-copy]");
+  if (!btn) return;
+  const urls = visible(GROUPS[btn.dataset.groupCopy] || []);
+  if (!urls.length) return;
+  navigator.clipboard.writeText(commandFor(urls)).then(
+    () => flash(btn, "Copied"),
+    () => flash(btn, "Copy failed"));
+});
+
+const band = document.querySelector(".band");
+const updateDock = () => { $("dock").hidden = band.getBoundingClientRect().bottom > 0; };
+addEventListener("scroll", updateDock, { passive: true });
+updateDock();
 
 function flash(btn, label) {
   const original = btn.dataset.label || (btn.dataset.label = btn.textContent);
@@ -590,7 +731,7 @@ function selectNode(node) {
   s.addRange(r);
 }
 
-["copy", "copy-top"].forEach(id => $(id).addEventListener("click", () => {
+["copy", "copy-top", "copy-dock"].forEach(id => $(id).addEventListener("click", () => {
   navigator.clipboard.writeText(command()).then(
     () => flash($(id), "Copied"),
     () => { selectNode($("out")); flash($(id), "Press ⌘C"); });
